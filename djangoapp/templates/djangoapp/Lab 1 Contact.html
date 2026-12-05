@@ -1,0 +1,207 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Connect | Contact</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/Lab 1 Style.css' %}">
+    <script src="{% static 'djangoapp/Lab 2 Script.js' %}" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-top">
+            <h1>Talent Connect</h1>
+            <p>Let Us Connect You With the Right Talent</p>
+
+            <div class="account-links">
+
+                {% if user.is_authenticated %}
+                <div class="user-info">
+                    <span class="welcome-text">
+                        Welcome, {{ user.username }}
+                    </span>
+                    
+                    <span class="user-role">
+                        {{ user_role }}
+                    </span>
+                </div>
+
+                    <form method="post"
+                        action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">Logout</button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'signup' %}">Sign Up</a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'talents' %}">Talents</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+    
+
+    <main>
+
+        <section class="contact-intro">
+
+            <h2>Contact Talent Connect</h2>
+
+            <p>
+                Whether you are a talented individual looking for
+                opportunities or an organization searching for talent,
+                we would be happy to hear from you.
+            </p>
+
+            <figure>
+                <img src="{% static 'djangoapp/contact image.png' %}"
+                     alt="Professional performer on stage">
+                <figcaption>Great opportunities start with a connection.</figcaption>
+            </figure>
+
+        </section>
+
+
+        <section class="contact-details">
+
+            <article>
+                <h3>Our Contact Details</h3>
+
+                <p>
+                    <strong>Email:</strong>
+                    <a href="mailto:info@talentconnect.com">
+                        info@talentconnect.com
+                    </a>
+                </p>
+
+                <p>
+                    <strong>Phone:</strong>
+                    <a href="tel:+919876543210">
+                        +91 98765 43210
+                    </a>
+                </p>
+
+                <p>
+                    <strong>Location:</strong> Bengaluru, India
+                </p>
+            </article>
+
+
+            <aside class="social-links">
+
+                <h3>Follow Us</h3>
+
+                <ul>
+                    <li>
+                        <a href="https://www.instagram.com/"
+                           target="_blank">
+                           Instagram
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="https://www.linkedin.com/"
+                           target="_blank">
+                           LinkedIn
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="https://www.youtube.com/"
+                           target="_blank">
+                           YouTube
+                        </a>
+                    </li>
+                </ul>
+
+            </aside>
+
+        </section>
+
+
+        <section class="form-section">
+
+            <h2>Send Us an Enquiry</h2>
+
+            <form action="#" method="post">
+
+                <label for="visitor-name">Name:</label>
+                <input type="text"
+                       id="visitor-name"
+                       name="visitor-name"
+                       placeholder="Enter your name"
+                       required>
+
+
+                <label for="visitor-email">Email:</label>
+                <input type="email"
+                       id="visitor-email"
+                       name="visitor-email"
+                       placeholder="Enter your email"
+                       required>
+
+
+                <label for="purpose">I am:</label>
+
+                <select id="purpose" name="purpose">
+
+                    <option value="talent">
+                        A person looking for opportunities
+                    </option>
+
+                    <option value="company">
+                        A company looking for talent
+                    </option>
+
+                    <option value="other">
+                        Other
+                    </option>
+
+                </select>
+
+
+                <label for="enquiry">Your Enquiry:</label>
+
+                <textarea id="enquiry"
+                          name="enquiry"
+                          rows="6"
+                          placeholder="Write your message here">
+                </textarea>
+
+
+                <button type="submit">Send Enquiry</button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p>&copy; 2026 Talent Connect. All rights reserved.</p>
+
+        <p>
+            <a href="mailto:info@talentconnect.com">
+                Email Talent Connect
+            </a>
+        </p>
+    </footer>
+
+</body>
+</html>

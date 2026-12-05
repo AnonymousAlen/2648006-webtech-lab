@@ -1,0 +1,431 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Connect | Talents</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/Lab 1 Style.css' %}">
+    <script src="{% static 'djangoapp/Lab 2 Script.js' %}" defer></script>
+</head>
+
+<body>
+
+<header>
+        <div class="header-top">
+            <h1>Talent Connect</h1>
+            <p>Explore Our Talent Network</p>
+
+            <div class="account-links">
+
+                {% if user.is_authenticated %}
+                <div class="user-info">
+                    <span class="welcome-text">
+                        Welcome, {{ user.username }}
+                    </span>
+                    
+                    <span class="user-role">
+                        {{ user_role }}
+                    </span>
+                </div>
+
+                    <form method="post"
+                        action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">Logout</button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'signup' %}">Sign Up</a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'talents' %}">Talents</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+    
+
+    <main>
+
+        <section>
+            <h2>Our Talent Categories</h2>
+
+            <p>
+                Talent Connect works with individuals from different
+                creative fields. Some of our major categories are:
+            </p>
+
+            <ul>
+                <li>Fashion and Modelling</li>
+                <li>Music</li>
+                <li>Acting and Theatre</li>
+                <li>Content Creation</li>
+                <li>Photography</li>
+            </ul>
+
+        </section>
+
+
+        <section>
+            <h2>Featured Talents</h2>
+            
+            <form method="GET" action="{% url 'talents' %}" id="searchForm">
+                <input
+                    type="text"
+                    id="talentSearch"
+                    name="search"
+                    placeholder="Search talents..."
+                    value="{{ last_search }}"
+                >
+            </form>
+            
+            <p id="talentCount">
+                Showing {{ talents|length }} talents
+            </p>
+            
+            {% if recently_viewed_talent %}
+            <p class="recently-viewed">
+                Recently viewed:
+                <strong>{{ recently_viewed_talent.name }}</strong>
+            </p>
+            {% endif %}
+
+            <table id="talentTable">
+                <caption>Some of Our Talents...</caption>
+
+                <thead>
+                    <tr>
+                        <th>Talent ID</th>
+                        <th>Profile</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Experience</th>
+                        <th>Location</th>
+                        
+                        {% if user_role == "Admin" or user_role == "Staff" %}
+                        <th>Documents</th>
+                        {% endif %}
+
+                        {% if can_edit or can_delete %}
+                        <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for talent in talents %}
+
+                    <tr class="talent-row">
+                        <td>
+                            TC{{ talent.id|stringformat:"03d" }}
+                        </td>
+
+                        <td>
+                            {% if talent.profile_image %}
+                                <img
+                                    src="{{ talent.profile_image.url }}"
+                                    alt="{{ talent.name }}"
+                                    class="talent-profile-image"
+                                >
+                            {% else %}
+                                No Image
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ talent.name }}
+                        </td>
+
+                        <td>
+                            {{ talent.category }}
+                        </td>
+
+                        <td>
+                            {{ talent.experience }} Years
+                        </td>
+
+                        <td>
+                            {{ talent.location }}
+                        </td>
+                        
+                        {% if user_role == "Admin" or user_role == "Staff" %}
+                        <td>
+                            {% if selected_talent and selected_talent.id == talent.id %}
+                                <strong>Viewing</strong>
+                            {% elif talent.documents.count > 0 %}
+                                <a href="{% url 'talents' %}?documents={{ talent.id }}">
+                                    View ({{ talent.documents.count }}) / Add
+                                </a>
+                            {% else %}
+                                <a href="{% url 'talents' %}?documents={{ talent.id }}">
+                                    Add Document
+                                </a>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+
+                        {% if can_edit or can_delete %}
+                        <td>
+                            
+                            {% if can_edit %}
+                            <a href="{% url 'talents' %}?edit={{ talent.id }}">
+                                Edit
+                            </a>
+                            {% endif %}
+                            
+                                {% if can_delete %}
+                                    <form method="post" action="{% url 'delete_talent' talent.id %}"
+                                    style="display:inline;">
+                            
+                                        {% csrf_token %}
+                            
+                                        <button type="submit">
+                                            Delete
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            
+                        </td>
+                        {% endif %}
+                    
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="{% if user_role == 'Admin' %}8{% elif user_role == 'Staff' %}7{% else %}6{% endif %}">
+                            No talents registered yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        {% if selected_talent %}
+
+        <section class="documents-section">
+
+            <h2>
+                {{ selected_talent.name }} — Talent Documents
+            </h2>
+
+            <p>
+                Upload supporting documents such as resumes,
+                portfolios and certificates for this talent.
+            </p>
+
+            <!-- Upload Document -->
+            <form method="POST"
+                action="{% url 'upload_document' %}"
+                enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                    name="talent_id"
+                    value="{{ selected_talent.id }}">
+
+                {{ document_form.as_p }}
+
+                <button type="submit">
+                    Upload Document
+                </button>
+
+            </form>
+
+            <hr>
+
+            <h3>Uploaded Documents</h3>
+
+            {% for document in selected_talent.documents.all %}
+
+            <div class="document">
+
+                <strong>
+                    {{ document.title }}
+                </strong>
+
+                <br>
+
+                File:
+                {{ document.uploaded_file.name|cut:"documents/" }}
+
+                <br>
+
+                Uploaded:
+                {{ document.uploaded_at|date:"d M Y, H:i" }}
+
+                <br>
+
+                <a href="{{ document.uploaded_file.url }}"
+                target="_blank">
+                    View / Download
+                </a>
+
+                {% if user_role == "Admin" %}
+
+                <form method="POST"
+                    action="{% url 'delete_document' document.id %}"
+                    style="display: inline;">
+
+                    {% csrf_token %}
+
+                    <button type="submit">
+                        Delete
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            </div>
+
+            {% empty %}
+
+            <p>
+                No documents have been uploaded for this talent yet.
+            </p>
+
+            {% endfor %}
+
+            <p>
+                <a href="{% url 'talents' %}">
+                    ← Back to Talent List
+                </a>
+            </p>
+
+        </section>
+
+        {% endif %}
+
+        <aside class="info-box">
+            
+            {% if user_role == "Admin" %}
+            <h3>Talent Management</h3>
+            
+            <p id="registrationInfo">
+                As an Admin, you can register new talents and manage the existing talent records.
+            </p>
+            
+            {% elif user_role == "Staff" %}
+            <h3>Talent Management</h3>
+            
+            <p id="registrationInfo">
+                As a Staff member, you can view and update existing talent records.
+            </p>
+            
+            {% else %}
+            <h3>Talent Network</h3>
+            <p id="registrationInfo">
+                Browse our talent network and explore the talents registered with Talent Connect.
+            </p>
+            
+            {% endif %}
+            
+            <button type="button" id="toggleInfo">
+                Hide Information
+            </button>
+    
+        </aside>
+
+        {% if can_add or edit_talent %}
+        <section class="form-section">
+
+            <h2>{% if edit_talent %}Update Talent
+                {% else %}Talent Registration
+                {% endif %}</h2>
+
+            <form id="talentForm" method="post" action="{% url 'talents' %}" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="talent_id" 
+                        value="{% if edit_talent %}{{ edit_talent.id }}{% endif %}">
+
+                <label for="name">Full Name:</label>
+                <input type="text" id="name" name="name" placeholder="Enter your name" 
+                        value="{% if edit_talent %}{{ edit_talent.name }}{% endif %}" required>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email"
+                        value="{% if edit_talent %}{{ edit_talent.email }}{% endif %}" required>
+
+                <label for="category">Talent Category:</label>
+                <select id="category" name="category" required>
+                    <option value="Modelling"
+                    {% if edit_talent.category == "Modelling" %}selected{% endif %}>
+                    Modelling
+                    </option>
+
+                    <option value="Music"
+                    {% if edit_talent.category == "Music" %}selected{% endif %}>
+                    Music
+                    </option>
+
+                    <option value="Acting"
+                    {% if edit_talent.category == "Acting" %}selected{% endif %}>
+                    Acting
+                    </option>
+
+                    <option value="Content Creation"
+                    {% if edit_talent.category == "Content Creation" %}selected{% endif %}>
+                    Content Creation
+                    </option>
+
+                    <option value="Photography"
+                    {% if edit_talent.category == "Photography" %}selected{% endif %}>
+                    Photography
+                    </option>
+                </select>
+
+                <label for="experience">Experience:</label>
+                <input type="number" id="experience" name="experience" min="0" placeholder="Years of experience"
+                        value="{% if edit_talent %}{{ edit_talent.experience }}{% endif %}" required>
+                    
+                <label for="location">Location:</label>
+                <input type="text" id="location" name="location" placeholder="Enter your city"
+                        value="{% if edit_talent %}{{ edit_talent.location }}{% endif %}" required>
+
+                <label for="profile_image">Profile Image:</label>
+                <input type="file" id="profile_image" name="profile_image" accept="image/*">
+
+                <label for="message">Tell us about your talent:</label>
+                <textarea id="message" name="message" rows="5" placeholder="Describe your skills"
+                        required>{% if edit_talent %}{{ edit_talent.description }}{% endif %}</textarea>
+
+                <button type="submit">
+                    {% if edit_talent %}Update Talent
+                    {% else %}Register Talent
+                    {% endif %}
+                </button>
+                
+                {% if edit_talent %}
+                <a href="{% url 'talents' %}">Cancel Edit</a>
+                {% endif %}
+            
+            </form>
+
+        </section>
+        {% endif %}
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Talent Connect. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

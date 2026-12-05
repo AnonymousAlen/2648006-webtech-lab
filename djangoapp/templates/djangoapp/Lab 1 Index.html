@@ -1,0 +1,136 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Connect | Home</title>
+    <link rel="stylesheet" href="{% static 'djangoapp/Lab 1 Style.css' %}">
+    <script src="{% static 'djangoapp/Lab 2 Script.js' %}" defer></script>
+</head>
+
+<body>
+
+<header>
+        <div class="header-top">
+            <h1>Talent Connect</h1>
+            <p>Let Us Connect You With the Right Talent</p>
+
+            <div class="account-links">
+
+                {% if user.is_authenticated %}
+                <div class="user-info">
+                    <span class="welcome-text">
+                        Welcome, {{ user.username }}
+                    </span>
+                    
+                    <span class="user-role">
+                        {{ user_role }}
+                    </span>
+                </div>
+
+                    <form method="post"
+                        action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">Logout</button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'signup' %}">Sign Up</a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'talents' %}">Talents</a>
+        <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+
+    <main>
+
+        <section class="hero">
+            <article>
+                <h2>Welcome to Talent Connect</h2>
+
+                <p>
+                    Talent Connect is a talent discovery agency that helps
+                    talented individuals find opportunities in different
+                    creative and professional fields.
+                </p>
+
+                <p>
+                    We connect talented people with companies, brands,
+                    event organizers and other organizations looking for
+                    fresh talent.
+                </p>
+
+                <a class="button" href="Lab 1 Talents.html">Meet Our Talents</a>
+            </article>
+
+            <figure>
+                <img src="{% static 'djangoapp/index image.png' %}"
+                     alt="Talented person participating in a professional event">
+                <figcaption>Connecting talent with opportunities</figcaption>
+            </figure>
+        </section>
+
+
+        <section class="services">
+            <h2>Our Services</h2>
+
+            <article class="card">
+                <h3>Talent Discovery</h3>
+                <p>
+                    We identify talented individuals and help them
+                    showcase their skills.
+                </p>
+            </article>
+
+            <article class="card">
+                <h3>Talent Promotion</h3>
+                <p>
+                    We help talents create visibility and connect with
+                    potential employers and clients.
+                </p>
+            </article>
+
+            <article class="card">
+                <h3>Opportunity Matching</h3>
+                <p>
+                    We connect suitable talents with opportunities based
+                    on their skills and interests.
+                </p>
+            </article>
+        </section>
+
+
+        <section class="categories">
+            <h2>Talent Categories</h2>
+
+            <ul>
+                <li>Models and Fashion Talent</li>
+                <li>Musicians and Singers</li>
+                <li>Actors and Performers</li>
+                <li>Digital Creators</li>
+                <li>Photographers</li>
+                <li>Other Creative Talent</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Talent Connect. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
